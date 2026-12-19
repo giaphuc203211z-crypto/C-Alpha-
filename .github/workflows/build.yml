@@ -1,0 +1,26 @@
+name: Build C-Alpha
+on:
+  workflow_dispatch:
+  push:
+    paths: ['C-Alpha.zip']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Unzip and build
+        run: |
+          unzip -q C-Alpha.zip -d src_unzipped
+          cd src_unzipped/*/
+          chmod +x gradlew
+          ./gradlew build -x test --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: C-Alpha-jar
+          path: out/*.jar
